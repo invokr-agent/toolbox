@@ -84,6 +84,8 @@ class Tests(unittest.TestCase):
         bad_head={'message':'Validation Failed','errors':[{'resource':'PullRequest','field':'head','code':'invalid'}]}
         self.assertEqual(self.answer(422,json.dumps(bad_head).encode()),
                          'invalid_request: HTTP status 422: Validation Failed; head invalid')
+        self.assertEqual(self.answer(422,b'{"message":"Validation Failed","errors":["No commits between main and x"]}'),
+                         'invalid_request: HTTP status 422: Validation Failed; No commits between main and x')
         self.assertEqual(self.answer(401,b'{"message":"Bad credentials"}'),'unauthorized: HTTP status 401: Bad credentials')
         self.assertEqual(self.answer(404,json.dumps({'message':'x'*500}).encode()),'invalid_request: HTTP status 404: '+'x'*200)
         for body in [b'<html>SECRET', b'[]', b'{"message":7}', b'{"other":"SECRET"}']:

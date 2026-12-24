@@ -13,9 +13,9 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='homeassistant.example.invalid'
-ROWS=[{'domain': 'sensor', 'services': {}}, {'domain': 'light', 'services': {'turn_on': {'name': 'Turn on', 'description': 'D', 'fields': {'brightness': {'selector': {}}, 'advanced': {'collapsed': True, 'fields': {'flash': {}}}}}}}]
-CASES=[({'domain': 'light'}, ROWS, {'items': [{'domain': 'light', 'services': {'turn_on': {'description': 'D', 'fields': ['brightness', 'flash']}}}]}, ['/services']),
-       ({'domain': ''}, ROWS, {'items': [{'domain': 'sensor', 'services': []}, {'domain': 'light', 'services': ['turn_on']}]}, ['/services'])]
+ROWS=[{'domain': 'sensor', 'services': {}}, {'domain': 'light', 'services': {'turn_on': {'name': 'Turn on', 'description': 'D', 'target': {'entity': [{'domain': ['light']}]}, 'fields': {'brightness': {'name': 'B', 'required': True, 'example': 120, 'selector': {'number': {'max': 255}}}, 'advanced': {'collapsed': True, 'fields': {'flash': {'selector': {'text': None}}}}}}, 'toggle': {'fields': {}}}}]
+CASES=[({'domain': 'light'}, ROWS, {'items': [{'domain': 'light', 'services': {'turn_on': {'description': 'D', 'target': {'entity': [{'domain': ['light']}]}, 'fields': {'brightness': {'required': True, 'selector': {'number': {'max': 255}}, 'example': 120}, 'flash': {'selector': {'text': None}}}}, 'toggle': {'fields': {}}}}]}, ['/services']),
+       ({'domain': ''}, ROWS, {'items': [{'domain': 'sensor', 'services': []}, {'domain': 'light', 'services': ['turn_on', 'toggle']}]}, ['/services'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

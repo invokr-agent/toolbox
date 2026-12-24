@@ -44,9 +44,9 @@ def request(url, method="GET", body=None, headers=None):
             raise ValueError("HTTP status " + str(response.status))
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("compressed response refused")
-        data = response.read(65537)
-        if len(data) > 65536:
-            raise ValueError("response exceeds 64 KiB")
+        data = response.read(2097153)
+        if len(data) > 2097152:
+            raise ValueError("response exceeds 2 MiB")
         return response.status, response.getheader("Content-Type", ""), data
     except (http.client.HTTPException, OSError) as exc:
         # Do not echo URLs, tokens, query parameters or provider error bodies.

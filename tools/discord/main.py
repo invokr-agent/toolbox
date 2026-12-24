@@ -116,13 +116,22 @@ def snowflake(value):
         raise ValueError('Discord IDs must contain 1-20 digits')
     return value
 
-def message(row):
-    out = {'id': row.get('id'), 'author': (row.get('author') or {}).get('username'),
-           'timestamp': row.get('timestamp'), 'content': row.get('content')}
+def content(row):
+    out = {'content': row.get('content')}
     if row.get('attachments'):
         out['attachments'] = [item.get('filename') for item in row['attachments']]
     if row.get('embeds'):
-        out['embeds'] = [{'title': item.get('title'), 'description': item.get('description')} for item in row['embeds']]
+        out['embeds'] = [{'title': item.get('title'), 'description': item.get('description'),
+                          'fields': [{'name': field.get('name'), 'value': field.get('value')} for field in item.get('fields') or []]}
+                         for item in row['embeds']]
+    return out
+
+
+def message(row):
+    out = {'id': row.get('id'), 'author': (row.get('author') or {}).get('username'),
+           'timestamp': row.get('timestamp'), **content(row)}
+    if row.get('message_snapshots'):
+        out['forwarded'] = [content(item.get('message') or {}) for item in row['message_snapshots']]
     return out
 
 

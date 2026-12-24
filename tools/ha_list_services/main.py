@@ -115,11 +115,16 @@ def entity(value):
         raise ValueError('entity_id must be domain.name using lowercase letters, digits and underscores')
     return value
 
+def pick(row, *keys):
+    return {key: row[key] for key in keys if row.get(key) is not None}
+
+
 def fields(service):
-    names = []
+    out = {}
     for name, field in (service.get('fields') or {}).items():
-        names += field['fields'] if 'fields' in field else [name]  # a section groups further fields
-    return names
+        group = field['fields'] if 'fields' in field else {name: field}  # a section groups further fields
+        out.update({key: pick(item, 'required', 'selector', 'example') for key, item in group.items()})
+    return out
 
 
 def run(args):
@@ -129,7 +134,7 @@ def run(args):
         raise ValueError('expected a service array')
     if not domain:  # names only: the descriptions of every domain do not fit the output cap
         return {'items':[{'domain': row.get('domain'), 'services': list(row.get('services') or {})} for row in rows]}
-    return {'items':[{'domain': domain, 'services': {name: {'description': service.get('description'), 'fields': fields(service)}
+    return {'items':[{'domain': domain, 'services': {name: {**pick(service, 'description', 'target'), 'fields': fields(service)}
                                                      for name, service in (row.get('services') or {}).items()}}
                      for row in rows if row.get('domain') == domain]}
 

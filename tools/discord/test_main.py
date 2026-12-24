@@ -13,8 +13,9 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='discord.com'
-CASES=[({'action': 'read', 'channel_id': '123', 'text': '', 'limit': 10}, [{'id': '1', 'author': {'username': 'ada', 'avatar': 'x'}, 'timestamp': 't', 'content': 'hello', 'mentions': []}, {'id': '2', 'content': '', 'attachments': [{'filename': 'a.png', 'url': 'x'}], 'embeds': [{'title': 'E', 'color': 1}]}],
-        [{'id': '1', 'author': 'ada', 'timestamp': 't', 'content': 'hello'}, {'id': '2', 'author': None, 'timestamp': None, 'content': '', 'attachments': ['a.png'], 'embeds': [{'title': 'E', 'description': None}]}], ['/channels/123/messages?limit=10']), ({'action': 'send', 'channel_id': '123', 'text': '@everyone hello', 'limit': 10}, {'id': '456'}, {'id': '456'}, ['/channels/123/messages', 'POST', {'content': '@everyone hello', 'allowed_mentions': {'parse': []}}])]
+CASES=[({'action': 'read', 'channel_id': '123', 'text': '', 'limit': 10}, [{'id': '1', 'author': {'username': 'ada', 'avatar': 'x'}, 'timestamp': 't', 'content': 'hello', 'mentions': []}, {'id': '2', 'content': '', 'attachments': [{'filename': 'a.png', 'url': 'x'}], 'embeds': [{'title': 'E', 'color': 1, 'fields': [{'name': 'N', 'value': 'V', 'inline': True}]}]}, {'id': '3', 'content': '', 'message_snapshots': [{'message': {'content': 'fwd', 'flags': 0}}]}],
+        [{'id': '1', 'author': 'ada', 'timestamp': 't', 'content': 'hello'}, {'id': '2', 'author': None, 'timestamp': None, 'content': '', 'attachments': ['a.png'], 'embeds': [{'title': 'E', 'description': None, 'fields': [{'name': 'N', 'value': 'V'}]}]},
+         {'id': '3', 'author': None, 'timestamp': None, 'content': '', 'forwarded': [{'content': 'fwd'}]}], ['/channels/123/messages?limit=10']), ({'action': 'send', 'channel_id': '123', 'text': '@everyone hello', 'limit': 10}, {'id': '456'}, {'id': '456'}, ['/channels/123/messages', 'POST', {'content': '@everyone hello', 'allowed_mentions': {'parse': []}}])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

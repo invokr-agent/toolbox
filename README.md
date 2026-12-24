@@ -18,7 +18,7 @@ spotify_playback, spotify_queue, ha_call_service, discord, github_pr). `ask_once
 need an invokr with those policies; older invokr treats them as `ask`. All tools:
 `code_execution` tier, one-shot execution, no workspace
 reads/writes and no persistent scratch. Limits: 128 MiB declared memory, 64 KiB
-input and network response (2 MiB response for ha_list_*), 30 KB serialized output. Offline tools use 3 seconds;
+input and network response (2 MiB response for ha_list_* and spotify_albums, _library, _playlists, _queue, _search), 30 KB serialized output. Offline tools use 3 seconds;
 network integrations 15 seconds; synchronous inference 60 seconds. No retries.
 Success is `{"result":"<JSON containing data>"}`; errors are
 `{"error":"invalid_request: explanation"}`

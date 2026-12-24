@@ -21,7 +21,9 @@ def provider_message(raw):
         body = json.loads(raw)
         parts = [body["message"]]
         for item in body.get("errors") or []:
-            parts.append(item.get("message") or "{} {}".format(item.get("field"), item.get("code")))
+            if isinstance(item, dict):
+                item = item.get("message") or "{} {}".format(item.get("field"), item.get("code"))
+            parts.append(str(item))
         return ": " + " ".join("; ".join(parts).split())[:200]
     except (ValueError, KeyError, TypeError, AttributeError):
         return ""
