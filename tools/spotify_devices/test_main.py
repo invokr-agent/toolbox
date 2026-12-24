@@ -13,7 +13,8 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'action': 'list'}, {'devices': [{'id': 'device1', 'name': 'Speaker'}]}, {'devices': [{'id': 'device1', 'name': 'Speaker'}]}, ['/me/player/devices'])]
+CASES=[({'action': 'list'}, {'devices': [{'id': 'device1', 'name': 'Speaker', 'type': 'Speaker', 'is_active': True, 'volume_percent': 40, 'is_restricted': False}]},
+        {'devices': [{'id': 'device1', 'name': 'Speaker', 'type': 'Speaker', 'is_active': True, 'volume_percent': 40}]}, ['/me/player/devices'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

@@ -37,8 +37,10 @@ Creation is not retried after a timeout because the outcome may be unknown;
 check the repository before calling again.
 
 Success: `{"result":"{\"data\":...}"}`; failure:
-`{"error":"invalid_request: ..."}`. Provider errors omit response bodies, so a
-422 (PR already exists, no commits between branches) reports only the status.
+`{"error":"invalid_request: ..."}`, `unauthorized` when GitHub refuses the token,
+or `timeout`. A 4xx answer includes GitHub's own message, up to 200 characters
+(for example, that the pull request already exists); nothing else of the
+response is shown.
 
 ## Source and scope
 

@@ -13,8 +13,8 @@ per-tool `.venv`, or an interpreter already carrying the exact versions checked
 by that tool's tests. The Go overlay validates these manifests without invoking
 the install path. Its sandbox execution checks remain for stdlib-only tools.
 
-Invokr revision: `3ffb0f91204d461706f79b7e448f51d5c4c9f24e`.
-Repository: `https://github.com/antonikliment/invokr-pre-release`.
+Invokr revision: `64d8d48d3513e3f4d49a83b5a65928b2e121e5e0`.
+Repository: `https://github.com/invokr-agent/invokr`.
 
 `plugin.schema.json` is an original, stricter schema for the fields used by
 Hammer, derived from `tools/system/toolbox/spec.go` (`toolboxSpec`,

@@ -18,10 +18,11 @@ spotify_playback, spotify_queue, ha_call_service, discord, github_pr). `ask_once
 need an invokr with those policies; older invokr treats them as `ask`. All tools:
 `code_execution` tier, one-shot execution, no workspace
 reads/writes and no persistent scratch. Limits: 128 MiB declared memory, 64 KiB
-input and network response, 30 KB serialized output. Offline tools use 3 seconds;
+input and network response (2 MiB response for ha_list_* and spotify_albums, _library, _playlists, _queue, _search), 30 KB serialized output. Offline tools use 3 seconds;
 network integrations 15 seconds; synchronous inference 60 seconds. No retries.
 Success is `{"result":"<JSON containing data>"}`; errors are
-`{"error":"invalid_request: explanation"}`. Few required primitive arguments,
+`{"error":"invalid_request: explanation"}`
+(github_pr also uses `unauthorized` and `timeout`). Few required primitive arguments,
 defaults for optional fields, unknown arguments rejected.
 
 | Tool | Specification | Network allowlist | Timeout |
@@ -114,7 +115,7 @@ and their environments are outside that namespace's mounted filesystem. Failed
 calls terminate their own one-shot process; there is no shared daemon or state.
 No runtime imports come from another tool or from kit-level code.
 
-Scratch policy: **none required or used**. At invokr `3ffb0f9`, `plugin.json`
+Scratch policy: **none required or used**. At invokr `64d8d48`, `plugin.json`
 has no custom scratch-path declaration. We do not invent an ignored permission
 field or grant workspace writes to simulate one. The sandbox supplies writable
 private `/tmp` even to a read-only plugin; this is ephemeral namespace-local
@@ -160,7 +161,7 @@ GOTOOLCHAIN=go1.26.3 make lint-ci
 GOTOOLCHAIN=go1.26.3 make contract INVOKR_SOURCE=/path/to/invokr-snapshot
 ```
 
-Target invokr commit: `3ffb0f91204d461706f79b7e448f51d5c4c9f24e`.
+Target invokr commit: `64d8d48d3513e3f4d49a83b5a65928b2e121e5e0`.
 The overlay loads every actual manifest through invokr's toolbox loader and
 validates examples. Stdlib offline tools also run inside its real namespace
 sandbox through actual result decoders. Network examples and dependency tools

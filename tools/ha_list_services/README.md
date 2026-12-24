@@ -21,10 +21,13 @@ Network: HTTPS port 443 on `homeassistant.example.invalid` only. Public IPs only
 pinned, TLS verified, redirects/proxies refused. No ambient credentials.
 Approval is `ask`; workspace reads/writes disabled; no persistent scratch or state.
 15-second invokr deadline, 12-second process alarm, 8-second socket timeout,
-128 MiB declared memory, 64 KiB input/response and 30 KB serialized output cap.
+128 MiB declared memory, 64 KiB input, 2 MiB response (the API has no paging) and 30 KB serialized output cap.
 Oversized responses fail; select a smaller page. No automatic pagination or retries.
 Remote mutations are not retried after timeout because outcome may be unknown.
 Runtime namespace and resource-limit caveats are documented in the kit README.
+
+Returns only: the description and target of each service, and required, selector and
+example of each field; with an empty domain, service names only.
 
 Success: `{"result":"{\"data\":...}"}`; failure:
 `{"error":"invalid_request: ..."}`. Provider errors omit response bodies.

@@ -44,9 +44,9 @@ def request(url, method="GET", body=None, headers=None):
             raise ValueError("HTTP status " + str(response.status))
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("compressed response refused")
-        data = response.read(65537)
-        if len(data) > 65536:
-            raise ValueError("response exceeds 64 KiB")
+        data = response.read(2097153)
+        if len(data) > 2097152:
+            raise ValueError("response exceeds 2 MiB")
         return response.status, response.getheader("Content-Type", ""), data
     except (http.client.HTTPException, OSError) as exc:
         # Do not echo URLs, tokens, query parameters or provider error bodies.
@@ -111,11 +111,24 @@ def api(path, method='GET', body=None):
     return result
 
 
+def song(row):
+    """Track or episode, without the images, markets and links Spotify adds."""
+    out = {'name': row.get('name'), 'uri': row.get('uri')}
+    if row.get('artists'):
+        out['artists'] = [artist.get('name') for artist in row['artists']]
+    for key in ('album', 'show'):
+        if row.get(key):
+            out[key] = row[key].get('name')
+    return out
+
+
 def run(args):
     if args['action'] == 'read':
         if args['uri']:
             raise ValueError('read does not accept uri')
-        return api('/me/player/queue')
+        state = api('/me/player/queue')
+        playing = state.get('currently_playing')
+        return {'currently_playing': playing and song(playing), 'queue': [song(row) for row in state.get('queue', [])]}
     if not re.fullmatch(r'spotify:(track|episode):[A-Za-z0-9]{1,128}', args['uri']):
         raise ValueError('add requires a Spotify track or episode URI')
     return api('/me/player/queue?' + urlencode({'uri':args['uri']}), 'POST')

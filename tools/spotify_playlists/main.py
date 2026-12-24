@@ -44,9 +44,9 @@ def request(url, method="GET", body=None, headers=None):
             raise ValueError("HTTP status " + str(response.status))
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("compressed response refused")
-        data = response.read(65537)
-        if len(data) > 65536:
-            raise ValueError("response exceeds 64 KiB")
+        data = response.read(2097153)
+        if len(data) > 2097152:
+            raise ValueError("response exceeds 2 MiB")
         return response.status, response.getheader("Content-Type", ""), data
     except (http.client.HTTPException, OSError) as exc:
         # Do not echo URLs, tokens, query parameters or provider error bodies.
@@ -111,9 +111,26 @@ def api(path, method='GET', body=None):
     return result
 
 
+def song(row):
+    """Track or episode, without the images, markets and links Spotify adds."""
+    out = {'name': row.get('name'), 'uri': row.get('uri')}
+    if row.get('artists'):
+        out['artists'] = [artist.get('name') for artist in row['artists']]
+    for key in ('album', 'show'):
+        if row.get(key):
+            out[key] = row[key].get('name')
+    return out
+
+
 def run(args):
     path = '/me/playlists' if args['action'] == 'list' else '/playlists/' + identifier(args['playlist_id']) + '/items'
-    return api(path + '?' + urlencode({'limit':args['limit'],'offset':args['offset']}))
+    page = api(path + '?' + urlencode({'limit':args['limit'],'offset':args['offset']}))
+    rows = [row for row in page['items'] if row]
+    if args['action'] == 'list':
+        items = [{'id': row.get('id'), 'name': row.get('name'), 'owner': (row.get('owner') or {}).get('display_name')} for row in rows]
+    else:
+        items = [song(row.get('item') or row.get('track') or {}) for row in rows]  # 'track' is the older field name
+    return {'total': page.get('total'), 'items': items}
 
 def reject_constant(value):
     raise ValueError("non-finite JSON number")

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/antonikliment/invokr/capability/approval"
-	"github.com/antonikliment/invokr/config"
-	"github.com/antonikliment/invokr/tools/core"
-	"github.com/antonikliment/invokr/tools/core/sandbox"
+	"github.com/invokr-agent/invokr/capability/approval"
+	"github.com/invokr-agent/invokr/config"
+	"github.com/invokr-agent/invokr/tools/core"
+	"github.com/invokr-agent/invokr/tools/core/sandbox"
 	"go.uber.org/zap"
 )
 

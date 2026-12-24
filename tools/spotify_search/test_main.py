@@ -13,7 +13,10 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'query': 'Bach & cello', 'kind': 'track', 'limit': 5}, {'tracks': {'items': []}}, {'tracks': {'items': []}}, ['/search?q=Bach+%26+cello&type=track&limit=5'])]
+CASES=[({'query': 'Bach & cello', 'kind': 'track', 'limit': 5}, {'tracks': {'total': 1, 'items': [{'id': 'x', 'name': 'T', 'uri': 'u', 'available_markets': ['DE']}]}},
+        {'total': 1, 'items': [{'name': 'T', 'uri': 'u'}]}, ['/search?q=Bach+%26+cello&type=track&limit=5']),
+       ({'query': 'Bach', 'kind': 'album', 'limit': 5}, {'albums': {'total': 1, 'items': [{'id': 'x', 'name': 'L', 'uri': 'u', 'images': [1]}]}},
+        {'total': 1, 'items': [{'id': 'x', 'name': 'L', 'uri': 'u'}]}, ['/search?q=Bach&type=album&limit=5'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):
@@ -48,12 +51,12 @@ class Tests(unittest.TestCase):
             dns.assert_called_once()
             sock.return_value.connect.assert_called_once_with(('93.184.216.34',443))
             tls.return_value.wrap_socket.assert_called_once_with(sock.return_value,server_hostname=HOST)
-            response.read.assert_called_once_with(65537)
+            response.read.assert_called_once_with(2097153)
             client.return_value.close.assert_called_once()
             sock.return_value.close.assert_called_once()
 
     def test_redirect_status_compression_and_oversize_denied(self):
-        for status,encoding,body in [(302,'identity',b''),(500,'identity',b''),(200,'gzip',b''),(200,'identity',b'x'*65537)]:
+        for status,encoding,body in [(302,'identity',b''),(500,'identity',b''),(200,'gzip',b''),(200,'identity',b'x'*2097153)]:
             with patch.object(tool.socket,'getaddrinfo',return_value=[(2,1,6,'',('93.184.216.34',443))]), patch.object(tool.socket,'socket'), patch.object(tool.ssl,'create_default_context'), patch.object(tool.http.client,'HTTPSConnection') as client:
                 response=client.return_value.getresponse.return_value
                 response.status=status

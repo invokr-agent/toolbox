@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Hammer strict subset of invokr 3ffb0f9 toolboxSpec",
+  "title": "Hammer strict subset of invokr 64d8d48 toolboxSpec",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -13,7 +13,11 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'album_id': 'album123', 'action': 'album', 'limit': 10, 'offset': 0}, {'name': 'Album'}, {'name': 'Album'}, ['/albums/album123']), ({'album_id': 'album123', 'action': 'tracks', 'limit': 10, 'offset': 2}, {'items': []}, {'items': []}, ['/albums/album123/tracks?limit=10&offset=2'])]
+CASES=[({'album_id': 'album123', 'action': 'album', 'limit': 10, 'offset': 0},
+        {'name': 'Album', 'uri': 'spotify:album:album123', 'artists': [{'name': 'A', 'href': 'x'}], 'release_date': '2020', 'total_tracks': 1, 'images': [1], 'tracks': {'items': [{'name': 'T', 'uri': 'u', 'artists': [{'name': 'A'}], 'available_markets': ['DE']}]}},
+        {'name': 'Album', 'uri': 'spotify:album:album123', 'artists': ['A'], 'release_date': '2020', 'total_tracks': 1, 'tracks': [{'name': 'T', 'uri': 'u', 'artists': ['A']}]}, ['/albums/album123']),
+       ({'album_id': 'album123', 'action': 'tracks', 'limit': 10, 'offset': 2}, {'total': 3, 'href': 'x', 'items': [{'name': 'T', 'uri': 'u', 'href': 'x'}]},
+        {'total': 3, 'items': [{'name': 'T', 'uri': 'u'}]}, ['/albums/album123/tracks?limit=10&offset=2'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):
@@ -48,12 +52,12 @@ class Tests(unittest.TestCase):
             dns.assert_called_once()
             sock.return_value.connect.assert_called_once_with(('93.184.216.34',443))
             tls.return_value.wrap_socket.assert_called_once_with(sock.return_value,server_hostname=HOST)
-            response.read.assert_called_once_with(65537)
+            response.read.assert_called_once_with(2097153)
             client.return_value.close.assert_called_once()
             sock.return_value.close.assert_called_once()
 
     def test_redirect_status_compression_and_oversize_denied(self):
-        for status,encoding,body in [(302,'identity',b''),(500,'identity',b''),(200,'gzip',b''),(200,'identity',b'x'*65537)]:
+        for status,encoding,body in [(302,'identity',b''),(500,'identity',b''),(200,'gzip',b''),(200,'identity',b'x'*2097153)]:
             with patch.object(tool.socket,'getaddrinfo',return_value=[(2,1,6,'',('93.184.216.34',443))]), patch.object(tool.socket,'socket'), patch.object(tool.ssl,'create_default_context'), patch.object(tool.http.client,'HTTPSConnection') as client:
                 response=client.return_value.getresponse.return_value
                 response.status=status

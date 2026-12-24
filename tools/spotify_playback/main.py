@@ -111,12 +111,29 @@ def api(path, method='GET', body=None):
     return result
 
 
+def song(row):
+    """Track or episode, without the images, markets and links Spotify adds."""
+    out = {'name': row.get('name'), 'uri': row.get('uri')}
+    if row.get('artists'):
+        out['artists'] = [artist.get('name') for artist in row['artists']]
+    for key in ('album', 'show'):
+        if row.get(key):
+            out[key] = row[key].get('name')
+    return out
+
+
 def run(args):
     action = args['action']
     if action == 'state':
         if args['device_id']:
             raise ValueError('state does not accept device_id')
-        return api('/me/player')
+        state = api('/me/player')
+        if 'is_playing' not in state:
+            return state  # 204: nothing is playing
+        device = state.get('device') or {}
+        return {'is_playing': state['is_playing'], 'progress_ms': state.get('progress_ms'),
+                'item': song(state.get('item') or {}), 'device': {'id': device.get('id'), 'name': device.get('name')},
+                'shuffle': state.get('shuffle_state'), 'repeat': state.get('repeat_state')}
     method, suffix = {'resume':('PUT','play'), 'pause':('PUT','pause'), 'next':('POST','next'), 'previous':('POST','previous')}[action]
     path = '/me/player/' + suffix
     if args['device_id']:
