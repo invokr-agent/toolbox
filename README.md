@@ -1,6 +1,6 @@
 # Hammer — isolated Python tools for invokr
 
-The kit provides 18 independent tools. An adapter
+The kit provides 21 independent tools. An adapter
 implements only the operations documented in its own README, not every
 provider option.
 
@@ -24,6 +24,8 @@ defaults for optional fields, unknown arguments rejected.
 
 | Tool | Specification | Network allowlist | Timeout |
 | --- | --- | --- | --- |
+| [calculate](tools/calculate/README.md) | Evaluate bounded arithmetic: + - * / // % and parentheses. | off | 3 s |
+| [datetime](tools/datetime/README.md) | Shift an offset-aware ISO timestamp and convert its UTC offset. | off | 3 s |
 | [discord](tools/discord/README.md) | Read Discord channel messages or send a text message. | discord.com | 15 s |
 | [discord_admin](tools/discord_admin/README.md) | List Discord guild channels or roles without changing them. | discord.com | 15 s |
 | [github_pr](tools/github_pr/README.md) | Open a GitHub pull request from an already-pushed branch. | api.github.com | 15 s |
@@ -41,6 +43,7 @@ defaults for optional fields, unknown arguments rejected.
 | [spotify_playlists](tools/spotify_playlists/README.md) | List your Spotify playlists or read playlist items. | api.spotify.com | 15 s |
 | [spotify_queue](tools/spotify_queue/README.md) | Read the Spotify queue or append one track or episode. | api.spotify.com | 15 s |
 | [spotify_search](tools/spotify_search/README.md) | Search Spotify for tracks, artists or albums. | api.spotify.com | 15 s |
+| [units](tools/units/README.md) | Convert length, mass, duration, or temperature units. | off | 3 s |
 | [yaml_query](tools/yaml_query/README.md) | Select a YAML value by JSON Pointer; reject aliases and custom tags. | off | 3 s |
 
 ## Install and enable
