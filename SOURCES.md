@@ -1,5 +1,8 @@
 # Inspected sources and design decisions
 
+History of the original design. Some tools named here were removed later;
+the README lists the current ones.
+
 ## Hermes
 
 Installed checkout: `~/.hermes/hermes-agent`, revision
@@ -59,12 +62,7 @@ Primary references: [Python JSON](https://docs.python.org/3/library/json.html),
 [HTMLParser](https://docs.python.org/3/library/html.parser.html), and
 [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901).
 
-## Expanded catalog inspection
-
-`catalog/hermes.json` records all 94 registration/toolset entries, schema symbols,
-source line numbers and installed file SHA-256 hashes. `catalog/coverage.json`
-and its readable table record what was adopted or why a host/gateway tool is not
-portable. Dynamic provider registrations are outside that static inventory.
+## Expanded inspection
 
 | Inspected Hermes path | Adopted intent / adaptation |
 | --- | --- |

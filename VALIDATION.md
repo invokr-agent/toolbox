@@ -1,5 +1,7 @@
 # Validation record
 
+Dated records. Some tools named here, and the catalog, were removed later.
+
 ## Expanded stack: 2026-10-16
 
 PASS: all 30 independent Python tool suites, template suite, seven validator

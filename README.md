@@ -1,14 +1,12 @@
 # Hammer — isolated Python tools for invokr
 
-The kit provides 30 independent tools.
-[Full Hermes disposition](catalog/README.md) accounts for all 94 named source
-tools, including native replacements and runtime/gateway blockers. An adapter
-implements only the operations documented in its own README, not every Hermes
-provider/backend option.
+The kit provides 21 independent tools. An adapter
+implements only the operations documented in its own README, not every
+provider option.
 
 Python 3.11+ on Linux. Each directory is complete: plugin.json, main.py, exact
 requirements, offline tests and README. No runtime cross-tool imports or shared
-mutable state. Dependencies are restricted to three hash-locked document parsers.
+mutable state. Dependencies are restricted to two hash-locked parsers.
 
 ## Tools and permissions
 
@@ -28,23 +26,17 @@ defaults for optional fields, unknown arguments rejected.
 | Tool | Specification | Network allowlist | Timeout |
 | --- | --- | --- | --- |
 | [calculate](tools/calculate/README.md) | Evaluate bounded arithmetic: + - * / // % and parentheses. | off | 3 s |
-| [code_outline](tools/code_outline/README.md) | List Python classes, functions, arguments and docstrings without executing source. | off | 3 s |
-| [csv_query](tools/csv_query/README.md) | Filter CSV rows by exact column value; return JSON rows. | off | 3 s |
 | [datetime](tools/datetime/README.md) | Shift an offset-aware ISO timestamp and convert its UTC offset. | off | 3 s |
 | [discord](tools/discord/README.md) | Read Discord channel messages or send a text message. | discord.com | 15 s |
 | [discord_admin](tools/discord_admin/README.md) | List Discord guild channels or roles without changing them. | discord.com | 15 s |
 | [github_pr](tools/github_pr/README.md) | Open a GitHub pull request from an already-pushed branch. | api.github.com | 15 s |
-| [docx_extract](tools/docx_extract/README.md) | Extract plain paragraphs from base64 DOCX without external relationships. | off | 3 s |
 | [ha_call_service](tools/ha_call_service/README.md) | Call one Home Assistant service with explicit JSON data. | homeassistant.example.invalid | 15 s |
 | [ha_get_state](tools/ha_get_state/README.md) | Read the current Home Assistant state of one entity. | homeassistant.example.invalid | 15 s |
 | [ha_list_entities](tools/ha_list_entities/README.md) | List Home Assistant entities, optionally filtered by domain. | homeassistant.example.invalid | 15 s |
 | [ha_list_services](tools/ha_list_services/README.md) | List Home Assistant services, optionally filtered by domain. | homeassistant.example.invalid | 15 s |
 | [html_extract](tools/html_extract/README.md) | Extract readable text and safe links from supplied HTML. | off | 3 s |
 | [http_api](tools/http_api/README.md) | Call approved HTTPS JSON APIs with an explicit method and optional JSON body. | api.github.com | 15 s |
-| [json_query](tools/json_query/README.md) | Select JSON by JSON Pointer; return value or object keys. | off | 3 s |
 | [markdown_convert](tools/markdown_convert/README.md) | Convert Markdown to HTML with tables and fenced code blocks. | off | 3 s |
-| [pdf_extract](tools/pdf_extract/README.md) | Extract a bounded PDF page text layer from base64 bytes; no OCR. | off | 3 s |
-| [regex_search](tools/regex_search/README.md) | Find regex matches in supplied text with line numbers. | off | 3 s |
 | [spotify_albums](tools/spotify_albums/README.md) | Read one Spotify album or a page of its tracks. | api.spotify.com | 15 s |
 | [spotify_devices](tools/spotify_devices/README.md) | List available Spotify playback devices. | api.spotify.com | 15 s |
 | [spotify_library](tools/spotify_library/README.md) | Read one page of your saved Spotify tracks. | api.spotify.com | 15 s |
@@ -52,12 +44,8 @@ defaults for optional fields, unknown arguments rejected.
 | [spotify_playlists](tools/spotify_playlists/README.md) | List your Spotify playlists or read playlist items. | api.spotify.com | 15 s |
 | [spotify_queue](tools/spotify_queue/README.md) | Read the Spotify queue or append one track or episode. | api.spotify.com | 15 s |
 | [spotify_search](tools/spotify_search/README.md) | Search Spotify for tracks, artists or albums. | api.spotify.com | 15 s |
-| [text_patch](tools/text_patch/README.md) | Replace one exact text match and preview a unified diff. | off | 3 s |
 | [units](tools/units/README.md) | Convert length, mass, duration, or temperature units. | off | 3 s |
-| [xlsx_read](tools/xlsx_read/README.md) | Read cached cell values from a base64 XLSX worksheet; never evaluate formulas. | off | 3 s |
-| [xml_query](tools/xml_query/README.md) | Select XML elements by a simple ElementTree path; reject DTDs and entities. | off | 3 s |
 | [yaml_query](tools/yaml_query/README.md) | Select a YAML value by JSON Pointer; reject aliases and custom tags. | off | 3 s |
-| [zip_inspect](tools/zip_inspect/README.md) | List ZIP metadata from base64 bytes without extracting files. | off | 3 s |
 
 ## Install and enable
 
@@ -73,7 +61,7 @@ from this repository, with a destination that does not already exist:
 
 ```sh
 mkdir -p ~/.invokr/toolbox
-cp -R tools/json_query ~/.invokr/toolbox/json_query
+cp -R tools/yaml_query ~/.invokr/toolbox/yaml_query
 ```
 
 Check the destination first; do not accidentally nest or overwrite an existing
@@ -95,7 +83,7 @@ Required operator settings:
   any tool directory.
 
 Invokr prepares an independent `.venv` for each plugin. Most tools have no external
-packages. YAML, Markdown and PDF tools declare exact dependency pins, import maps
+packages. The YAML and Markdown tools declare exact dependency pins, import maps
 and complete SHA-256 wheel locks. Resolve/approve/install dependencies separately
 under invokr's supply-chain policy before running tests. Tests never install
 packages or access providers. See [contract](contracts/README.md).
@@ -146,7 +134,7 @@ around these limits. Remote API state changes prompt only as their approval poli
 3. Implement `run(args)` with bounded data. Keep envelope validation and output/deadline guards.
 4. For network tools, copy `network.py.example` and optionally `auth.py.example` into the tool itself, declare exact hosts and select a 15- or 60-second limit. Keep environment isolation.
 5. Prefer stdlib. External imports require exact full-closure pins, `dependencies.json` and SHA-256 wheel `requirements.lock`; preparation happens separately from offline tests.
-6. Add meaningful offline success/error/adversarial tests, update the tool README and catalog, run the checks below.
+6. Add meaningful offline success/error/adversarial tests, update the tool README and the table above, run the checks below.
 7. Commit the complete tool directory once: `tool(<name>): <purpose>`. Later corrections amend/fixup that commit. Push after each commit. Shared validator/template/docs commits precede all tools.
 
 Each tool commit can be cherry-picked or reverted independently. Shared infrastructure
