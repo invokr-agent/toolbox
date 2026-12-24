@@ -111,7 +111,8 @@ def api(path, method='GET', body=None):
 
 
 def run(args):
-    return api('/me/player/devices')
+    keys = ('id', 'name', 'type', 'is_active', 'volume_percent')
+    return {'devices': [{key: row.get(key) for key in keys} for row in api('/me/player/devices')['devices']]}
 
 def reject_constant(value):
     raise ValueError("non-finite JSON number")

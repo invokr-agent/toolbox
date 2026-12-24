@@ -13,7 +13,10 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'query': 'Bach & cello', 'kind': 'track', 'limit': 5}, {'tracks': {'items': []}}, {'tracks': {'items': []}}, ['/search?q=Bach+%26+cello&type=track&limit=5'])]
+CASES=[({'query': 'Bach & cello', 'kind': 'track', 'limit': 5}, {'tracks': {'total': 1, 'items': [{'id': 'x', 'name': 'T', 'uri': 'u', 'available_markets': ['DE']}]}},
+        {'total': 1, 'items': [{'name': 'T', 'uri': 'u'}]}, ['/search?q=Bach+%26+cello&type=track&limit=5']),
+       ({'query': 'Bach', 'kind': 'album', 'limit': 5}, {'albums': {'total': 1, 'items': [{'id': 'x', 'name': 'L', 'uri': 'u', 'images': [1]}]}},
+        {'total': 1, 'items': [{'id': 'x', 'name': 'L', 'uri': 'u'}]}, ['/search?q=Bach&type=album&limit=5'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

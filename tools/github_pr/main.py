@@ -11,6 +11,22 @@ import ssl
 from urllib.parse import urlsplit
 
 
+class Unauthorized(ValueError):
+    """The provider refused the token."""
+
+
+def provider_message(raw):
+    """GitHub's own message fields from an error body; anything else in it is dropped."""
+    try:
+        body = json.loads(raw)
+        parts = [body["message"]]
+        for item in body.get("errors") or []:
+            parts.append(item.get("message") or "{} {}".format(item.get("field"), item.get("code")))
+        return ": " + " ".join("; ".join(parts).split())[:200]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return ""
+
+
 def request(url, method="GET", body=None, headers=None):
     """One bounded HTTPS request; no proxies, redirects, ambient auth or cookies."""
     if any(ord(char) < 33 or ord(char) == 127 for char in url):
@@ -41,15 +57,19 @@ def request(url, method="GET", body=None, headers=None):
         if 300 <= response.status < 400:
             raise ValueError("redirect refused; use the approved final URL")
         if not 200 <= response.status < 300:
-            raise ValueError("HTTP status " + str(response.status))
+            detail = provider_message(response.read(65536)) if 400 <= response.status < 500 else ""
+            error = Unauthorized if response.status == 401 else ValueError
+            raise error("HTTP status " + str(response.status) + detail)
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("compressed response refused")
         data = response.read(65537)
         if len(data) > 65536:
             raise ValueError("response exceeds 64 KiB")
         return response.status, response.getheader("Content-Type", ""), data
+    except TimeoutError as exc:
+        raise TimeoutError("no answer in time; check whether the pull request exists before retrying") from exc
     except (http.client.HTTPException, OSError) as exc:
-        # Do not echo URLs, tokens, query parameters or provider error bodies.
+        # Do not echo URLs, tokens or query parameters.
         raise ValueError("HTTPS request failed: " + type(exc).__name__) from exc
     finally:
         connection.close()
@@ -173,7 +193,8 @@ def serve():
         if len(output.encode()) > 30000:
             raise ValueError("output exceeds 30 KB; send a smaller chunk or lower limit")
     except Exception as exc:  # any failure is a one-line error, never a traceback
-        output = json.dumps({"error": "invalid_request: " + str(exc)[:200]})
+        kind = "timeout" if isinstance(exc, TimeoutError) else "unauthorized" if isinstance(exc, Unauthorized) else "invalid_request"
+        output = json.dumps({"error": kind + ": " + str(exc)[:240]})
     finally:
         signal.alarm(0)
     print(output)

@@ -13,7 +13,7 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'action': 'read', 'uri': ''}, {'queue': []}, {'queue': []}, ['/me/player/queue']), ({'action': 'add', 'uri': 'spotify:track:abc123'}, {'status': 204}, {'status': 204}, ['/me/player/queue?uri=spotify%3Atrack%3Aabc123', 'POST'])]
+CASES=[({'action': 'read', 'uri': ''}, {'currently_playing': None, 'queue': [{'name': 'T', 'uri': 'u', 'href': 'x'}]}, {'currently_playing': None, 'queue': [{'name': 'T', 'uri': 'u'}]}, ['/me/player/queue']), ({'action': 'add', 'uri': 'spotify:track:abc123'}, {'status': 204}, {'status': 204}, ['/me/player/queue?uri=spotify%3Atrack%3Aabc123', 'POST'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

@@ -26,6 +26,8 @@ Oversized responses fail; select a smaller page. No automatic pagination or retr
 Remote mutations are not retried after timeout because outcome may be unknown.
 Runtime namespace and resource-limit caveats are documented in the kit README.
 
+Returns only: id, name, type, active flag and volume.
+
 Success: `{"result":"{\"data\":...}"}`; failure:
 `{"error":"invalid_request: ..."}`. Provider errors omit response bodies.
 

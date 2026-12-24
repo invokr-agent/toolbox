@@ -13,7 +13,8 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'action': 'tracks', 'limit': 5, 'offset': 0}, {'items': []}, {'items': []}, ['/me/tracks?limit=5&offset=0'])]
+CASES=[({'action': 'tracks', 'limit': 5, 'offset': 0}, {'total': 9, 'href': 'x', 'items': [{'added_at': 'x', 'track': {'name': 'T', 'uri': 'u', 'album': {'name': 'L', 'images': [1]}, 'artists': [{'name': 'A'}]}}]},
+        {'total': 9, 'items': [{'name': 'T', 'uri': 'u', 'artists': ['A'], 'album': 'L'}]}, ['/me/tracks?limit=5&offset=0'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

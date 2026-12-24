@@ -26,6 +26,8 @@ Oversized responses fail; select a smaller page. No automatic pagination or retr
 Remote mutations are not retried after timeout because outcome may be unknown.
 Runtime namespace and resource-limit caveats are documented in the kit README.
 
+Returns only: track name, uri, artists and album.
+
 Success: `{"result":"{\"data\":...}"}`; failure:
 `{"error":"invalid_request: ..."}`. Provider errors omit response bodies.
 

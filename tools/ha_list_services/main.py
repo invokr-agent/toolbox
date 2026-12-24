@@ -44,9 +44,9 @@ def request(url, method="GET", body=None, headers=None):
             raise ValueError("HTTP status " + str(response.status))
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("compressed response refused")
-        data = response.read(65537)
-        if len(data) > 65536:
-            raise ValueError("response exceeds 64 KiB")
+        data = response.read(2097153)
+        if len(data) > 2097152:
+            raise ValueError("response exceeds 2 MiB")
         return response.status, response.getheader("Content-Type", ""), data
     except (http.client.HTTPException, OSError) as exc:
         # Do not echo URLs, tokens, query parameters or provider error bodies.
@@ -115,12 +115,23 @@ def entity(value):
         raise ValueError('entity_id must be domain.name using lowercase letters, digits and underscores')
     return value
 
+def fields(service):
+    names = []
+    for name, field in (service.get('fields') or {}).items():
+        names += field['fields'] if 'fields' in field else [name]  # a section groups further fields
+    return names
+
+
 def run(args):
     domain = identifier(args['domain']) if args['domain'] else ''
     rows = api('/services')
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise ValueError('expected a service array')
-    return {'items':[row for row in rows if not domain or row.get('domain') == domain]}
+    if not domain:  # names only: the descriptions of every domain do not fit the output cap
+        return {'items':[{'domain': row.get('domain'), 'services': list(row.get('services') or {})} for row in rows]}
+    return {'items':[{'domain': domain, 'services': {name: {'description': service.get('description'), 'fields': fields(service)}
+                                                     for name, service in (row.get('services') or {}).items()}}
+                     for row in rows if row.get('domain') == domain]}
 
 def reject_constant(value):
     raise ValueError("non-finite JSON number")

@@ -12,7 +12,7 @@ KIT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('invokr', type=Path, help='invokr source snapshot at 3ffb0f9')
+    parser.add_argument('invokr', type=Path, help='invokr source snapshot at 64d8d48')
     args = parser.parse_args()
     source = args.invokr.resolve()
     with tempfile.TemporaryDirectory(prefix='hammer-overlay-') as temp:

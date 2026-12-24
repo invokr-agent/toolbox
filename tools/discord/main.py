@@ -116,12 +116,22 @@ def snowflake(value):
         raise ValueError('Discord IDs must contain 1-20 digits')
     return value
 
+def message(row):
+    out = {'id': row.get('id'), 'author': (row.get('author') or {}).get('username'),
+           'timestamp': row.get('timestamp'), 'content': row.get('content')}
+    if row.get('attachments'):
+        out['attachments'] = [item.get('filename') for item in row['attachments']]
+    if row.get('embeds'):
+        out['embeds'] = [{'title': item.get('title'), 'description': item.get('description')} for item in row['embeds']]
+    return out
+
+
 def run(args):
     path = '/channels/' + snowflake(args['channel_id']) + '/messages'
     if args['action'] == 'read':
         if args['text']:
             raise ValueError('read does not accept text')
-        return api(path + '?' + urlencode({'limit':args['limit']}))
+        return [message(row) for row in api(path + '?' + urlencode({'limit':args['limit']}))]
     if not args['text'].strip():
         raise ValueError('send requires non-empty text')
     return api(path, 'POST', {'content':args['text'],'allowed_mentions':{'parse':[]}})

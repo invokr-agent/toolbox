@@ -111,11 +111,24 @@ def api(path, method='GET', body=None):
     return result
 
 
+def song(row):
+    """Track or episode, without the images, markets and links Spotify adds."""
+    out = {'name': row.get('name'), 'uri': row.get('uri')}
+    if row.get('artists'):
+        out['artists'] = [artist.get('name') for artist in row['artists']]
+    for key in ('album', 'show'):
+        if row.get(key):
+            out[key] = row[key].get('name')
+    return out
+
+
 def run(args):
     if args['action'] == 'read':
         if args['uri']:
             raise ValueError('read does not accept uri')
-        return api('/me/player/queue')
+        state = api('/me/player/queue')
+        playing = state.get('currently_playing')
+        return {'currently_playing': playing and song(playing), 'queue': [song(row) for row in state.get('queue', [])]}
     if not re.fullmatch(r'spotify:(track|episode):[A-Za-z0-9]{1,128}', args['uri']):
         raise ValueError('add requires a Spotify track or episode URI')
     return api('/me/player/queue?' + urlencode({'uri':args['uri']}), 'POST')

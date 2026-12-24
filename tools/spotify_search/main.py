@@ -111,8 +111,21 @@ def api(path, method='GET', body=None):
     return result
 
 
+def song(row):
+    """Track or episode, without the images, markets and links Spotify adds."""
+    out = {'name': row.get('name'), 'uri': row.get('uri')}
+    if row.get('artists'):
+        out['artists'] = [artist.get('name') for artist in row['artists']]
+    for key in ('album', 'show'):
+        if row.get(key):
+            out[key] = row[key].get('name')
+    return out
+
+
 def run(args):
-    return api('/search?' + urlencode({'q':args['query'],'type':args['kind'],'limit':args['limit']}))
+    page = api('/search?' + urlencode({'q':args['query'],'type':args['kind'],'limit':args['limit']}))[args['kind'] + 's']
+    return {'total': page.get('total'), 'items': [song(row) if args['kind'] == 'track' else {'id': row.get('id'), **song(row)}
+                                                 for row in page['items'] if row]}
 
 def reject_constant(value):
     raise ValueError("non-finite JSON number")

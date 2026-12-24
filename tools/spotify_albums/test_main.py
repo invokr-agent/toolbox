@@ -13,7 +13,11 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'album_id': 'album123', 'action': 'album', 'limit': 10, 'offset': 0}, {'name': 'Album'}, {'name': 'Album'}, ['/albums/album123']), ({'album_id': 'album123', 'action': 'tracks', 'limit': 10, 'offset': 2}, {'items': []}, {'items': []}, ['/albums/album123/tracks?limit=10&offset=2'])]
+CASES=[({'album_id': 'album123', 'action': 'album', 'limit': 10, 'offset': 0},
+        {'name': 'Album', 'uri': 'spotify:album:album123', 'artists': [{'name': 'A', 'href': 'x'}], 'release_date': '2020', 'total_tracks': 1, 'images': [1], 'tracks': {'items': [{'name': 'T', 'uri': 'u', 'artists': [{'name': 'A'}], 'available_markets': ['DE']}]}},
+        {'name': 'Album', 'uri': 'spotify:album:album123', 'artists': ['A'], 'release_date': '2020', 'total_tracks': 1, 'tracks': [{'name': 'T', 'uri': 'u', 'artists': ['A']}]}, ['/albums/album123']),
+       ({'album_id': 'album123', 'action': 'tracks', 'limit': 10, 'offset': 2}, {'total': 3, 'href': 'x', 'items': [{'name': 'T', 'uri': 'u', 'href': 'x'}]},
+        {'total': 3, 'items': [{'name': 'T', 'uri': 'u'}]}, ['/albums/album123/tracks?limit=10&offset=2'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

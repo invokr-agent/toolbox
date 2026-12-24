@@ -65,6 +65,33 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(ValueError): tool.request('https://'+HOST+'/')
                 client.return_value.close.assert_called_once()
 
+    def answer(self, status, body):
+        """Error line serve() prints when GitHub answers with status and body (an exception is raised instead)."""
+        call=json.dumps({'name':'github_pr','arguments':dict(ARGS)}).encode()
+        with patch.object(tool,'token',return_value='FAKE-TEST-TOKEN'), patch.object(tool.socket,'getaddrinfo',return_value=[(2,1,6,'',('93.184.216.34',443))]), patch.object(tool.socket,'socket'), patch.object(tool.ssl,'create_default_context'), patch.object(tool.http.client,'HTTPSConnection') as client, patch.object(tool.sys,'stdin') as stdin, patch('builtins.print') as out:
+            stdin.buffer.read.return_value=call
+            response=client.return_value.getresponse.return_value
+            response.status=status
+            if isinstance(body,Exception): client.return_value.getresponse.side_effect=body
+            else: response.read.return_value=body
+            tool.serve()
+            return json.loads(out.call_args.args[0])['error']
+
+    def test_provider_message_and_error_kinds(self):
+        exists={'message':'Validation Failed','errors':[{'message':'A pull request already exists for octo:x.'}],'documentation_url':'DOCS'}
+        self.assertEqual(self.answer(422,json.dumps(exists).encode()),
+                         'invalid_request: HTTP status 422: Validation Failed; A pull request already exists for octo:x.')
+        bad_head={'message':'Validation Failed','errors':[{'resource':'PullRequest','field':'head','code':'invalid'}]}
+        self.assertEqual(self.answer(422,json.dumps(bad_head).encode()),
+                         'invalid_request: HTTP status 422: Validation Failed; head invalid')
+        self.assertEqual(self.answer(401,b'{"message":"Bad credentials"}'),'unauthorized: HTTP status 401: Bad credentials')
+        self.assertEqual(self.answer(404,json.dumps({'message':'x'*500}).encode()),'invalid_request: HTTP status 404: '+'x'*200)
+        for body in [b'<html>SECRET', b'[]', b'{"message":7}', b'{"other":"SECRET"}']:
+            self.assertEqual(self.answer(403,body),'invalid_request: HTTP status 403')
+        self.assertEqual(self.answer(500,b'{"message":"SECRET"}'),'invalid_request: HTTP status 500')
+        self.assertTrue(self.answer(0,TimeoutError()).startswith('timeout: '))
+        self.assertEqual(self.answer(0,ConnectionResetError()),'invalid_request: HTTPS request failed: ConnectionResetError')
+
     def test_protocol_errors_offline(self):
         name=json.loads((HERE/'plugin.json').read_text())['name']
         for raw in ['{',json.dumps({'name':name,'arguments':{}}),json.dumps({'name':name,'arguments':{'unexpected':1}})]:

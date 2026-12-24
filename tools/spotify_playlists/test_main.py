@@ -13,7 +13,10 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'action': 'list', 'playlist_id': '', 'limit': 5, 'offset': 0}, {'items': []}, {'items': []}, ['/me/playlists?limit=5&offset=0']), ({'action': 'items', 'playlist_id': 'list123', 'limit': 5, 'offset': 0}, {'items': []}, {'items': []}, ['/playlists/list123/items?limit=5&offset=0'])]
+CASES=[({'action': 'list', 'playlist_id': '', 'limit': 5, 'offset': 0}, {'total': 1, 'items': [None, {'id': 'p', 'name': 'P', 'owner': {'display_name': 'O', 'id': 'x'}, 'images': [1]}]},
+        {'total': 1, 'items': [{'id': 'p', 'name': 'P', 'owner': 'O'}]}, ['/me/playlists?limit=5&offset=0']),
+       ({'action': 'items', 'playlist_id': 'list123', 'limit': 5, 'offset': 0}, {'total': 2, 'items': [{'item': {'name': 'T', 'uri': 'u', 'href': 'x'}}, {'track': {'name': 'E', 'uri': 'v', 'show': {'name': 'S'}}}]},
+        {'total': 2, 'items': [{'name': 'T', 'uri': 'u'}, {'name': 'E', 'uri': 'v', 'show': 'S'}]}, ['/playlists/list123/items?limit=5&offset=0'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):
