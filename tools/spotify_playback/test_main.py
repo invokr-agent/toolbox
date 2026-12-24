@@ -13,7 +13,9 @@ spec=importlib.util.spec_from_file_location("tool_under_test", HERE/"main.py")
 tool=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 HOST='api.spotify.com'
-CASES=[({'action': 'state', 'device_id': ''}, {'is_playing': False}, {'is_playing': False}, ['/me/player']), ({'action': 'resume', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/play?device_id=device123', 'PUT']), ({'action': 'pause', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/pause?device_id=device123', 'PUT']), ({'action': 'next', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/next?device_id=device123', 'POST']), ({'action': 'previous', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/previous?device_id=device123', 'POST'])]
+CASES=[({'action': 'state', 'device_id': ''}, {'is_playing': True, 'progress_ms': 5, 'item': {'name': 'T', 'uri': 'u', 'href': 'x'}, 'device': {'id': 'd', 'name': 'D', 'type': 'x'}, 'shuffle_state': False, 'repeat_state': 'off', 'actions': {}},
+        {'is_playing': True, 'progress_ms': 5, 'item': {'name': 'T', 'uri': 'u'}, 'device': {'id': 'd', 'name': 'D'}, 'shuffle': False, 'repeat': 'off'}, ['/me/player']),
+       ({'action': 'state', 'device_id': ''}, {'status': 204}, {'status': 204}, ['/me/player']), ({'action': 'resume', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/play?device_id=device123', 'PUT']), ({'action': 'pause', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/pause?device_id=device123', 'PUT']), ({'action': 'next', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/next?device_id=device123', 'POST']), ({'action': 'previous', 'device_id': 'device123'}, {'status': 204}, {'status': 204}, ['/me/player/previous?device_id=device123', 'POST'])]
 
 class Tests(unittest.TestCase):
     def test_operations_offline(self):

@@ -44,9 +44,9 @@ def request(url, method="GET", body=None, headers=None):
             raise ValueError("HTTP status " + str(response.status))
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("compressed response refused")
-        data = response.read(65537)
-        if len(data) > 65536:
-            raise ValueError("response exceeds 64 KiB")
+        data = response.read(2097153)
+        if len(data) > 2097152:
+            raise ValueError("response exceeds 2 MiB")
         return response.status, response.getheader("Content-Type", ""), data
     except (http.client.HTTPException, OSError) as exc:
         # Do not echo URLs, tokens, query parameters or provider error bodies.
@@ -111,8 +111,21 @@ def api(path, method='GET', body=None):
     return result
 
 
+def song(row):
+    """Track or episode, without the images, markets and links Spotify adds."""
+    out = {'name': row.get('name'), 'uri': row.get('uri')}
+    if row.get('artists'):
+        out['artists'] = [artist.get('name') for artist in row['artists']]
+    for key in ('album', 'show'):
+        if row.get(key):
+            out[key] = row[key].get('name')
+    return out
+
+
 def run(args):
-    return api('/search?' + urlencode({'q':args['query'],'type':args['kind'],'limit':args['limit']}))
+    page = api('/search?' + urlencode({'q':args['query'],'type':args['kind'],'limit':args['limit']}))[args['kind'] + 's']
+    return {'total': page.get('total'), 'items': [song(row) if args['kind'] == 'track' else {'id': row.get('id'), **song(row)}
+                                                 for row in page['items'] if row]}
 
 def reject_constant(value):
     raise ValueError("non-finite JSON number")
